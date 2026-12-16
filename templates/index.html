@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intelligent Grammar Correction</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <p class="eyebrow">NLP • Grammar Assistant</p>
+      <h1>Grammar Error Detection &amp; Correction</h1>
+      <p class="subtitle">Enter English sentences or a paragraph. Review detected issues and suggested corrections.</p>
+    </header>
+    <section class="panel">
+      <label for="inputText">Your text</label>
+      <textarea id="inputText" rows="7" placeholder="Example: She go to college every day. They was playing cricket."></textarea>
+      <div class="actions">
+        <button id="checkBtn">Check Grammar</button>
+        <button id="clearBtn" class="secondary">Clear</button>
+        <span id="status" role="status"></span>
+      </div>
+    </section>
+    <section id="output" aria-live="polite"></section>
+    <footer>Suggestions are automated. Review corrections to ensure the intended meaning is preserved.</footer>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

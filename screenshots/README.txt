@@ -1,0 +1,1 @@
+Save genuine screenshots of your running application here. Use Win+Shift+S.

@@ -1,59 +1,6 @@
-const input = document.getElementById("inputText");
-const checkBtn = document.getElementById("checkBtn");
-const clearBtn = document.getElementById("clearBtn");
-const output = document.getElementById("output");
-const statusEl = document.getElementById("status");
-
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, c => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
-  })[c]);
-}
-
-function renderResults(results) {
-  output.innerHTML = "";
-  results.forEach((item, index) => {
-    const card = document.createElement("article");
-    card.className = "result";
-    card.innerHTML = `
-      <h3>Sentence ${index + 1} <span class="pill">${escapeHtml(item.error_category)}</span></h3>
-      <div class="row"><span class="k">Original sentence</span><span class="original">${escapeHtml(item.original)}</span></div>
-      <div class="row"><span class="k">Detected error</span>${escapeHtml(item.detected_error || "None")}</div>
-      <div class="row"><span class="k">Corrected sentence</span><span class="corrected">${escapeHtml(item.corrected)}</span></div>
-      <div class="row"><span class="k">Explanation / suggestion</span>${escapeHtml(item.explanation)}</div>`;
-    output.appendChild(card);
-  });
-}
-
-checkBtn.addEventListener("click", async () => {
-  const text = input.value.trim();
-  output.innerHTML = "";
-  if (!text) { statusEl.textContent = "Please enter text first."; return; }
-  checkBtn.disabled = true;
-  statusEl.textContent = "Checking grammar…";
-  try {
-    const response = await fetch("/correct", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text })
-    });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "The server returned an error.");
-    renderResults(data.results || []);
-    statusEl.textContent = data.model_loaded
-      ? "Completed using the pretrained model."
-      : "Completed in rule-based fallback mode (T5 model not loaded).";
-  } catch (error) {
-    output.innerHTML = `<p class="error">${escapeHtml(error.message)}. Ensure the Flask server is running.</p>`;
-    statusEl.textContent = "Request failed.";
-  } finally {
-    checkBtn.disabled = false;
-  }
-});
-
-clearBtn.addEventListener("click", () => {
-  input.value = "";
-  output.innerHTML = "";
-  statusEl.textContent = "";
-  input.focus();
-});
+const input=document.getElementById("inputText"),out=document.getElementById("output"),statusEl=document.getElementById("status"),check=document.getElementById("checkBtn");
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));}
+function diffHtml(a,b){const A=a.split(/(\s+)/),B=b.split(/(\s+)/),n=A.length,m=B.length,dp=Array.from({length:n+1},()=>Array(m+1).fill(0));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=A[i]===B[j]?1+dp[i+1][j+1]:Math.max(dp[i+1][j],dp[i][j+1]);let i=0,j=0,o="";while(i<n&&j<m){if(A[i]===B[j])o+=esc(A[i++]),j++;else if(dp[i+1][j]>=dp[i][j+1])o+=`<del>${esc(A[i++])}</del>`;else o+=`<ins>${esc(B[j++])}</ins>`;}while(i<n)o+=`<del>${esc(A[i++])}</del>`;while(j<m)o+=`<ins>${esc(B[j++])}</ins>`;return o;}
+function render(items){out.innerHTML="";items.forEach((x,i)=>{let c=document.createElement("article");c.className="result";c.innerHTML=`<h3>Sentence ${i+1} <span class="pill">${esc(x.error_category)}</span></h3><div class="row"><span class="k">Original</span>${esc(x.original)}</div><div class="row"><span class="k">Word-level changes</span><div class="diff">${diffHtml(x.original,x.corrected)}</div></div><div class="row"><span class="k">Corrected</span><strong class="ok">${esc(x.corrected)}</strong></div><div class="row"><span class="k">Explanation</span>${esc(x.explanation)}</div><div class="row"><span class="k">Source</span>${esc(x.source)}</div>`;out.appendChild(c);});}
+check.onclick=async()=>{let text=input.value.trim();out.innerHTML="";if(!text){statusEl.textContent="Enter text first.";return;}check.disabled=true;statusEl.textContent="Checking…";try{let r=await fetch("/correct",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,mode:document.getElementById("mode").value})});let d=await r.json();if(!r.ok)throw Error(d.error||"Server error");render(d.results||[]);statusEl.textContent=d.model_loaded?"T5 loaded.":"T5 unavailable; fallback may apply.";}catch(e){out.innerHTML=`<p class="err">${esc(e.message)}. Ensure Flask is running.</p>`;statusEl.textContent="Request failed.";}finally{check.disabled=false;}};
+document.getElementById("clearBtn").onclick=()=>{input.value="";out.innerHTML="";statusEl.textContent="";input.focus();};

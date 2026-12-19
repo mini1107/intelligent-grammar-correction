@@ -1,65 +1,36 @@
-# Intelligent Grammar Error Detection and Correction
+# Grammar Error Correction – Upgraded V2
 
-## 1. Features
-- Flask REST API: `POST /correct`
-- HTML/CSS/JavaScript frontend using `fetch()` and JSON
-- Sentence segmentation and grammar-category labels
-- Pretrained T5 inference when model weights are available
-- Conservative rule-based fallback and known-correct controls
-- JSON output includes original, detected error, category, correction, explanation and changed flag
-
-## 2. Setup (Windows PowerShell)
+## Run (Windows 11, Python 3.13)
 ```powershell
-py -3.11 -m venv .venv
+py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 python app.py
 ```
-Open http://127.0.0.1:5000
-
-The first run may download the pretrained model from Hugging Face and can take time. Internet access is required for the first download. The model runs locally after it has been cached. For a quick rule-only run:
+Open http://127.0.0.1:5000. `use_reloader=False` avoids loading the NLP model twice. First T5 load may download weights. Rule-only/offline:
 ```powershell
 $env:LOAD_T5="0"
 python app.py
 ```
 
-## 3. API example
-Request:
-```json
-{"text":"She go to college every day. They was playing cricket."}
+## Dataset preparation – Task 1
+Download the assignment Kaggle dataset: https://www.kaggle.com/datasets/pranav082001/grammaratical-error-correction-dataset
+Place CSV in `data/`, then run:
+```powershell
+python data_preprocessing.py data\YOUR_FILE.csv --out data\processed_gec.csv
 ```
-Call:
-```bash
-curl -X POST http://127.0.0.1:5000/correct -H "Content-Type: application/json" -d "{\"text\":\"She go to college every day. They was playing cricket.\"}"
+The script heuristically maps source/target column names. If mapping fails, it prints actual column names; edit `CANDIDATES` in `data_preprocessing.py`. It only normalizes whitespace to preserve tense, number, articles and word order. This prepares data; it does not fine-tune T5.
+
+## Evaluation
+```powershell
+python evaluation\run_evaluation.py
+python generate_report.py
 ```
+Creates predictions for rule-based and hybrid modes, sentence-level precision/recall/F0.5, exact match, unchanged-control rate, and observed mismatches in `evaluation/results/`. If T5 is unavailable, hybrid mode will use fallback behavior. Included 36 cases are a starter test set; verify and add unseen examples.
 
-## 4. Important implementation note
-The T5 model is used for inference; this project does not train or fine-tune it. The category detector is a transparent set of patterns and is not a comprehensive grammatical parser. When T5 cannot load, the app falls back to a small set of high-confidence rules. Do not describe fallback mode as full Transformer performance.
+## Screenshots
+Run the app and use Windows Snipping Tool (`Win+Shift+S`) to capture genuine browser screenshots. Save them in `screenshots/`. No fabricated screenshots are included.
 
-## 5. Dataset
-Download the dataset specified in the assignment from Kaggle:
-https://www.kaggle.com/datasets/pranav082001/grammaratical-error-correction-dataset
-
-Keep the downloaded dataset in `data/` (not committed here). Inspect its actual column names and map the incorrect/correct sentence columns before training or evaluation. The current inference app does not require the dataset at runtime.
-
-## 6. Evaluation
-Use `evaluation/test_cases.csv` as an initial 30-case test set. Run the app and record its actual outputs; do not treat expected outputs as measured predictions. Then run:
-```bash
-python evaluation/evaluate.py --predictions evaluation/predictions.csv
-```
-The predictions CSV must contain columns: `id,expected,actual,is_error_sentence`.
-The script calculates exact-match accuracy, sentence-level correction precision/recall/F0.5 and the unchanged-control rate. These are simplified sentence-level metrics, not ERRANT edit-level metrics or GLEU.
-
-## 7. Project structure
-```
-app.py
-correction_engine.py
-templates/index.html
-static/style.css
-static/app.js
-evaluation/test_cases.csv
-evaluation/evaluate.py
-REPORT_TEMPLATE.md
-requirements.txt
-```
+## Limitations to disclose
+Finite regex patterns are not a comprehensive grammar parser. The T5 guard uses edit distance and lexical similarity, not calibrated confidence or semantic entailment. Category labels can be approximate. T5 is used for pretrained inference only; no fine-tuning is performed. Evaluation metrics are sentence-level, not ERRANT/GLEU.

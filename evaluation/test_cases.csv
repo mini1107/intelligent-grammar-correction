@@ -8,24 +8,30 @@ id,input,expected,is_error_sentence
 7,She discussed about the research proposal.,She discussed the research proposal.,1
 8,He bought an university book.,He bought a university book.,1
 9,I have seen him yesterday.,I saw him yesterday.,1
-10,The students completed their assignments.,The students completed their assignments.,0
-11,She walk to work every morning.,She walks to work every morning.,1
-12,My brother play football on Sundays.,My brother plays football on Sundays.,1
-13,We was happy with the result.,We were happy with the result.,1
-14,There is many reasons to study.,There are many reasons to study.,1
-15,He is good in mathematics.,He is good at mathematics.,1
-16,I depend of my team.,I depend on my team.,1
-17,She ate a apple.,She ate an apple.,1
-18,They has arrived already.,They have arrived already.,1
-19,One students was absent.,One student was absent.,1
-20,Many student attended the lecture.,Many students attended the lecture.,1
-21,The children are playing outside.,The children are playing outside.,0
-22,I went to the market yesterday.,I went to the market yesterday.,0
-23,She has finished her homework.,She has finished her homework.,0
-24,We are interested in machine learning.,We are interested in machine learning.,0
-25,Each of the answers is correct.,Each of the answers is correct.,0
-26,He doesn't like coffee.,He doesn't like coffee.,0
-27,The data were analysed carefully.,The data were analysed carefully.,0
-28,My friends and I are ready.,My friends and I are ready.,0
-29,There are three books on the table.,There are three books on the table.,0
-30,The team completed the project on time.,The team completed the project on time.,0
+10,She walk to work every morning.,She walks to work every morning.,1
+11,My brother play football on Sundays.,My brother plays football on Sundays.,1
+12,We was happy with the result.,We were happy with the result.,1
+13,There is many reasons to study.,There are many reasons to study.,1
+14,He is good in mathematics.,He is good at mathematics.,1
+15,I depend of my team.,I depend on my team.,1
+16,She ate a apple.,She ate an apple.,1
+17,They has arrived already.,They have arrived already.,1
+18,Many student attended the lecture.,Many students attended the lecture.,1
+19,The students completed their assignments.,The students completed their assignments.,0
+20,The children are playing outside.,The children are playing outside.,0
+21,I went to the market yesterday.,I went to the market yesterday.,0
+22,She has finished her homework.,She has finished her homework.,0
+23,We are interested in machine learning.,We are interested in machine learning.,0
+24,Each of the answers is correct.,Each of the answers is correct.,0
+25,He doesn't like coffee.,He doesn't like coffee.,0
+26,The data were analysed carefully.,The data were analysed carefully.,0
+27,My friends and I are ready.,My friends and I are ready.,0
+28,There are three books on the table.,There are three books on the table.,0
+29,The team completed the project on time.,The team completed the project on time.,0
+30,She reads a book every evening.,She reads a book every evening.,0
+31,Water boils at 100 degrees Celsius.,Water boils at 100 degrees Celsius.,0
+32,They have lived here for five years.,They have lived here for five years.,0
+33,The meeting starts at nine o'clock.,The meeting starts at nine o'clock.,0
+34,I enjoyed the movie last night.,I enjoyed the movie last night.,0
+35,Our teacher explained the lesson clearly.,Our teacher explained the lesson clearly.,0
+36,The flowers in the garden are beautiful.,The flowers in the garden are beautiful.,0
